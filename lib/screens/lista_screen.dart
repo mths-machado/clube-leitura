@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/leitura.dart';
+import 'form_screen.dart';
 
 /// Tela principal que exibe a lista de leituras em memória.
 class ListaScreen extends StatefulWidget {
@@ -19,6 +20,21 @@ class _ListaScreenState extends State<ListaScreen> {
       genero: 'Conto',
     ),
   ];
+
+  Future<void> _abrirFormulario() async {
+    final novaLeitura = await Navigator.push<Leitura>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const FormScreen(),
+      ),
+    );
+
+    if (novaLeitura != null && mounted) {
+      setState(() {
+        _leituras.add(novaLeitura);
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +63,11 @@ class _ListaScreenState extends State<ListaScreen> {
                 );
               },
             ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _abrirFormulario,
+        tooltip: 'Nova Leitura',
+        child: const Icon(Icons.add),
+      ),
     );
   }
 }
