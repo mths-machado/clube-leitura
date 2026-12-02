@@ -21,17 +21,51 @@ class _ListaScreenState extends State<ListaScreen> {
     ),
   ];
 
-  Future<void> _abrirFormulario() async {
-    final novaLeitura = await Navigator.push<Leitura>(
+  Future<void> _abrirFormulario({int? index}) async {
+    final leituraAtual = index != null ? _leituras[index] : null;
+    final resultado = await Navigator.push<Leitura>(
       context,
       MaterialPageRoute(
-        builder: (context) => const FormScreen(),
+        builder: (context) => FormScreen(leitura: leituraAtual),
       ),
     );
 
-    if (novaLeitura != null && mounted) {
+    if (resultado == null || !mounted) {
+      return;
+    }
+
+    setState(() {
+      if (index != null) {
+        _leituras[index] = resultado;
+      } else {
+        _leituras.add(resultado);
+      }
+    });
+  }
+
+  Future<void> _confirmarExclusao(int index) async {
+    final leitura = _leituras[index];
+    final confirmado = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Excluir leitura'),
+        content: Text('Deseja excluir "${leitura.livro}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmado == true && mounted) {
       setState(() {
-        _leituras.add(novaLeitura);
+        _leituras.removeAt(index);
       });
     }
   }
@@ -59,12 +93,28 @@ class _ListaScreenState extends State<ListaScreen> {
                     subtitle: Text(
                       'Leitor: ${leitura.leitor} • Gênero: ${leitura.genero}',
                     ),
+                    onTap: () => _abrirFormulario(index: index),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.edit),
+                          tooltip: 'Editar',
+                          onPressed: () => _abrirFormulario(index: index),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete),
+                          tooltip: 'Excluir',
+                          onPressed: () => _confirmarExclusao(index),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },
             ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _abrirFormulario,
+        onPressed: () => _abrirFormulario(),
         tooltip: 'Nova Leitura',
         child: const Icon(Icons.add),
       ),
