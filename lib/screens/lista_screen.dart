@@ -21,6 +21,24 @@ class _ListaScreenState extends State<ListaScreen> {
     ),
   ];
 
+  Color _corDoGenero(String genero) {
+    const cores = [
+      Color(0xFF2E5A44), // verde-floresta
+      Color(0xFFB35C44), // terracota
+      Color(0xFF2C4A6E), // azul-marinho
+      Color(0xFF6E2E3B), // vinho
+    ];
+    final normalizado = genero.trim().toLowerCase();
+    if (normalizado.contains('conto')) return cores[0];
+    if (normalizado.contains('romance')) return cores[1];
+    if (normalizado.contains('poesia')) return cores[2];
+    if (normalizado.contains('ensaio') || normalizado.contains('crônica')) {
+      return cores[3];
+    }
+    final soma = normalizado.codeUnits.fold<int>(0, (acc, c) => acc + c);
+    return cores[soma % cores.length];
+  }
+
   Future<void> _abrirFormulario({int? index}) async {
     final leituraAtual = index != null ? _leituras[index] : null;
     final resultado = await Navigator.push<Leitura>(
@@ -70,53 +88,232 @@ class _ListaScreenState extends State<ListaScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Clube de Leitura'),
+  Widget _buildEstadoVazio() {
+    return const Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.auto_stories_outlined,
+            size: 56,
+            color: Color(0xFF7A857E),
+          ),
+          SizedBox(height: 16),
+          Text(
+            'Nenhuma leitura cadastrada',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF1E2B22),
+            ),
+          ),
+          SizedBox(height: 8),
+          Text(
+            'Clique em Nova Leitura para adicionar um livro.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              color: Color(0xFF5A655E),
+            ),
+          ),
+        ],
       ),
-      body: _leituras.isEmpty
-          ? const Center(
-              child: Text('Nenhuma leitura cadastrada'),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(12),
-              itemCount: _leituras.length,
-              itemBuilder: (context, index) {
-                final leitura = _leituras[index];
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: ListTile(
-                    leading: const Icon(Icons.menu_book),
-                    title: Text(leitura.livro),
-                    subtitle: Text(
-                      'Leitor: ${leitura.leitor} • Gênero: ${leitura.genero}',
+    );
+  }
+
+  Widget _buildItemLeitura(int index) {
+    final leitura = _leituras[index];
+    final corGenero = _corDoGenero(leitura.genero);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.black12),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => _abrirFormulario(index: index),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  width: 5,
+                  color: corGenero,
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
                     ),
-                    onTap: () => _abrirFormulario(index: index),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        IconButton(
-                          icon: const Icon(Icons.edit),
-                          tooltip: 'Editar',
-                          onPressed: () => _abrirFormulario(index: index),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                leitura.livro,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF1E2B22),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.person_outline,
+                                    size: 16,
+                                    color: Color(0xFF5A655E),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      leitura.leitor,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        color: Color(0xFF434D46),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: corGenero.withValues(alpha: 0.10),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: corGenero.withValues(alpha: 0.28),
+                                  ),
+                                ),
+                                child: Text(
+                                  leitura.genero,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: corGenero,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.delete),
-                          tooltip: 'Excluir',
-                          onPressed: () => _confirmarExclusao(index),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(
+                                Icons.edit_outlined,
+                                color: Color(0xFF2E5A44),
+                              ),
+                              tooltip: 'Editar',
+                              onPressed: () => _abrirFormulario(index: index),
+                            ),
+                            IconButton(
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                color: Color(0xFF6B736E),
+                              ),
+                              tooltip: 'Excluir',
+                              onPressed: () => _confirmarExclusao(index),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                );
-              },
+                ),
+              ],
             ),
-      floatingActionButton: FloatingActionButton(
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Row(
+          children: [
+            Icon(
+              Icons.menu_book_rounded,
+              color: Color(0xFF2E5A44),
+            ),
+            SizedBox(width: 10),
+            Text(
+              'Clube de Leitura',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1),
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: _leituras.isEmpty
+                ? _buildEstadoVazio()
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.auto_stories_outlined,
+                              size: 18,
+                              color: Color(0xFF5A655E),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '${_leituras.length} leitura(s) registrada(s)',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF5A655E),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: ListView.separated(
+                          itemCount: _leituras.length,
+                          separatorBuilder: (context, index) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, index) =>
+                              _buildItemLeitura(index),
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _abrirFormulario(),
-        tooltip: 'Nova Leitura',
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
+        label: const Text('Nova Leitura'),
       ),
     );
   }

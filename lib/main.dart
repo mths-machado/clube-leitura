@@ -13,11 +13,31 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const fundoPapel = Color(0xFFFAF7F2);
+    const verdeMusgo = Color(0xFF2E5A44);
+    const textoPrincipal = Color(0xFF1E2B22);
+
     return MaterialApp(
       title: 'Clube de Leitura',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: verdeMusgo,
+        ),
+        scaffoldBackgroundColor: fundoPapel,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: fundoPapel,
+          foregroundColor: textoPrincipal,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+        ),
+        dividerTheme: const DividerThemeData(
+          color: Color(0xFFE3DDD3),
+          thickness: 1,
+          space: 1,
+        ),
       ),
       home: const ListaScreen(),
     );

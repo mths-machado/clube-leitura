@@ -10,11 +10,13 @@ void main() {
     await tester.pumpWidget(const MyApp());
 
     expect(find.text('Clube de Leitura'), findsOneWidget);
+    expect(find.text('1 leitura(s) registrada(s)'), findsOneWidget);
     expect(find.text('O Alienista'), findsOneWidget);
-    expect(find.text('Leitor: Eva • Gênero: Conto'), findsOneWidget);
+    expect(find.text('Eva'), findsOneWidget);
+    expect(find.text('Conto'), findsOneWidget);
 
-    // Abre o formulário de criação e valida campos vazios/espaços
-    await tester.tap(find.byIcon(Icons.add));
+    // Abre o formulário de criação pelo FloatingActionButton.extended
+    await tester.tap(find.text('Nova Leitura'));
     await tester.pumpAndSettle();
 
     expect(find.text('Nova Leitura'), findsOneWidget);
@@ -43,11 +45,13 @@ void main() {
     await tester.tap(find.text('Salvar'));
     await tester.pumpAndSettle();
 
+    expect(find.text('2 leitura(s) registrada(s)'), findsOneWidget);
     expect(find.text('Dom Casmurro'), findsOneWidget);
-    expect(find.text('Leitor: Carlos • Gênero: Romance'), findsOneWidget);
+    expect(find.text('Carlos'), findsOneWidget);
+    expect(find.text('Romance'), findsOneWidget);
 
     // Edita o primeiro item pelo ícone de edição e garante substituição sem duplicata
-    await tester.tap(find.byIcon(Icons.edit).first);
+    await tester.tap(find.byIcon(Icons.edit_outlined).first);
     await tester.pumpAndSettle();
 
     expect(find.text('Editar Leitura'), findsOneWidget);
@@ -62,30 +66,35 @@ void main() {
 
     expect(find.text('O Alienista'), findsNothing);
     expect(find.text('Memórias Póstumas'), findsOneWidget);
-    expect(find.byType(Card), findsNWidgets(2));
+    expect(find.text('2 leitura(s) registrada(s)'), findsOneWidget);
 
     // Cancela exclusão do primeiro item
-    await tester.tap(find.byIcon(Icons.delete).first);
+    await tester.tap(find.byIcon(Icons.delete_outline).first);
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
 
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
-    expect(find.byType(Card), findsNWidgets(2));
+    expect(find.text('2 leitura(s) registrada(s)'), findsOneWidget);
 
     // Confirma exclusão dos dois itens até exibir estado vazio
-    await tester.tap(find.byIcon(Icons.delete).first);
+    await tester.tap(find.byIcon(Icons.delete_outline).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Excluir'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.delete).first);
+    expect(find.text('1 leitura(s) registrada(s)'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.delete_outline).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Excluir'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(Card), findsNothing);
     expect(find.text('Nenhuma leitura cadastrada'), findsOneWidget);
+    expect(
+      find.text('Clique em Nova Leitura para adicionar um livro.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Tocar no item abre FormScreen para edição na mesma posição', (
@@ -93,7 +102,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const MyApp());
 
-    await tester.tap(find.byType(ListTile).first);
+    await tester.tap(find.text('O Alienista'));
     await tester.pumpAndSettle();
 
     expect(find.text('Editar Leitura'), findsOneWidget);
@@ -104,8 +113,9 @@ void main() {
     await tester.tap(find.text('Salvar'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(Card), findsOneWidget);
+    expect(find.text('1 leitura(s) registrada(s)'), findsOneWidget);
     expect(find.text('O Alienista'), findsOneWidget);
-    expect(find.text('Leitor: Ana • Gênero: Conto'), findsOneWidget);
+    expect(find.text('Ana'), findsOneWidget);
+    expect(find.text('Conto'), findsOneWidget);
   });
 }

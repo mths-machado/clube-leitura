@@ -42,6 +42,21 @@ class _FormScreenState extends State<FormScreen> {
     return null;
   }
 
+  InputDecoration _decoracaoCampo(String label) {
+    return InputDecoration(
+      labelText: label,
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: Color(0xFFD5CFC4)),
+      ),
+    );
+  }
+
   void _salvar() {
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
@@ -61,49 +76,70 @@ class _FormScreenState extends State<FormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(titulo),
-      ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
+        title: Row(
           children: [
-            TextFormField(
-              controller: _livroController,
-              decoration: const InputDecoration(
-                labelText: 'Livro',
-                border: OutlineInputBorder(),
-              ),
-              textInputAction: TextInputAction.next,
-              validator: (value) => _validarCampoObrigatorio(value, 'o livro'),
+            const Icon(
+              Icons.menu_book_rounded,
+              color: Color(0xFF2E5A44),
             ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _leitorController,
-              decoration: const InputDecoration(
-                labelText: 'Leitor',
-                border: OutlineInputBorder(),
-              ),
-              textInputAction: TextInputAction.next,
-              validator: (value) => _validarCampoObrigatorio(value, 'o leitor'),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _generoController,
-              decoration: const InputDecoration(
-                labelText: 'Gênero',
-                border: OutlineInputBorder(),
-              ),
-              textInputAction: TextInputAction.done,
-              onFieldSubmitted: (_) => _salvar(),
-              validator: (value) => _validarCampoObrigatorio(value, 'o gênero'),
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _salvar,
-              child: const Text('Salvar'),
+            const SizedBox(width: 10),
+            Text(
+              titulo,
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ],
+        ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1),
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+              children: [
+                TextFormField(
+                  controller: _livroController,
+                  decoration: _decoracaoCampo('Livro'),
+                  textInputAction: TextInputAction.next,
+                  validator: (value) =>
+                      _validarCampoObrigatorio(value, 'o livro'),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _leitorController,
+                  decoration: _decoracaoCampo('Leitor'),
+                  textInputAction: TextInputAction.next,
+                  validator: (value) =>
+                      _validarCampoObrigatorio(value, 'o leitor'),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _generoController,
+                  decoration: _decoracaoCampo('Gênero'),
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _salvar(),
+                  validator: (value) =>
+                      _validarCampoObrigatorio(value, 'o gênero'),
+                ),
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: _salvar,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  child: const Text('Salvar'),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
